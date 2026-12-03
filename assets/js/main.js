@@ -113,15 +113,13 @@
   }
 
   /* ---------- Hell/Dunkel-Knopf ----------
-     Standard: Einstellung des Geräts. Ein Klick wählt fest Hell oder Dunkel (wird gespeichert). */
+     Standard: immer Hell (auch wenn das Gerät auf Dunkel steht).
+     Ein Klick wählt fest Hell oder Dunkel (wird gespeichert). */
   var syncTheme = function () {};
   function initTheme() {
     var btns = $$(".theme-btn");
-    var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
     function current() {
-      var chosen = html.getAttribute("data-theme");
-      if (chosen === "light" || chosen === "dark") return chosen;
-      return mq && mq.matches ? "dark" : "light";
+      return html.getAttribute("data-theme") === "dark" ? "dark" : "light";
     }
     syncTheme = function () {
       var now = current();
@@ -143,10 +141,6 @@
         syncTheme();
       });
     });
-    if (mq) {
-      var onChange = function () { syncTheme(); };
-      if (mq.addEventListener) mq.addEventListener("change", onChange); else if (mq.addListener) mq.addListener(onChange);
-    }
     syncTheme();
   }
 
@@ -283,11 +277,64 @@
 
     // Pause-Knopf (Barrierefreiheit + Touch-Geräte)
     var btn = box.id ? $('.marquee-toggle[aria-controls="' + box.id + '"]') : null;
+    var navBtns = [];
     function setPaused(p) {
       box.classList.toggle("is-paused", p);
       if (btn) btn.setAttribute("aria-pressed", String(p));
+      if (!p) navBtns.forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
     }
     if (btn) btn.addEventListener("click", function () { setPaused(!box.classList.contains("is-paused")); });
+
+    // Direktwahl (Knöpfe 1, 2, 3 …): Projekt gleitet in die Mitte, das Band hält an.
+    // "Abspielen" lässt es von dort aus weiterlaufen.
+    var nav = box.id ? $('.marquee-nav[data-nav-for="' + box.id + '"]') : null;
+    var glide = 0;
+    function goTo(i) {
+      var anim = track.getAnimations ? track.getAnimations().filter(function (a) { return a.animationName === "marquee"; })[0] : null;
+      var li = originals[i];
+      if (!anim || !li) { if (li) li.scrollIntoView({ block: "nearest", inline: "center" }); return; }
+      setPaused(true);
+      navBtns.forEach(function (b, k) { b.setAttribute("aria-pressed", String(k === i)); });
+      var half = track.scrollWidth / 2;
+      var dur = anim.effect.getTiming().duration;
+      if (!half || typeof dur !== "number") return;
+      // Verschiebung, bei der die Karte mittig steht; in den Bereich einer Schleifenrunde legen
+      var x = li.offsetLeft + li.offsetWidth / 2 - box.clientWidth / 2;
+      x = ((x % half) + half) % half;
+      var target = (x / half) * dur;
+      var start = (anim.currentTime || 0) % dur;
+      var diff = target - start;
+      if (diff > dur / 2) diff -= dur; else if (diff < -dur / 2) diff += dur; // kürzester Weg
+      var t0 = null;
+      var id = ++glide;
+      function step(ts) {
+        if (id !== glide) return;
+        if (t0 === null) t0 = ts;
+        var p = Math.min(1, (ts - t0) / 600);
+        var e = 1 - Math.pow(1 - p, 3); // weich abbremsen
+        anim.currentTime = (((start + diff * e) % dur) + dur) % dur;
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+    if (nav) {
+      originals.forEach(function (li, i) {
+        var h = $("h3", li);
+        if (h && !h.id) h.id = box.id + "-t" + (i + 1);
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "marquee-nav-btn";
+        b.textContent = String(i + 1);
+        b.setAttribute("aria-pressed", "false");
+        b.setAttribute("aria-controls", box.id);
+        if (h) b.setAttribute("aria-describedby", h.id);
+        // Tooltip mit dem Projekttitel in der aktuellen Sprache
+        b.addEventListener("pointerenter", function () { if (h) b.title = h.textContent.trim(); });
+        b.addEventListener("click", function () { goTo(i); });
+        nav.appendChild(b);
+        navBtns.push(b);
+      });
+    }
 
     // Auf Touch-Geräten (kein Hover) hält ein Tippen das Band an bzw. startet es wieder
     if (window.matchMedia && window.matchMedia("(hover: none)").matches) {

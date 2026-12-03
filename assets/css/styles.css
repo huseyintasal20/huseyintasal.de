@@ -899,6 +899,30 @@ html.js [data-reveal].is-visible { opacity: 1; transform: none; }
 .marquee-toggle[aria-pressed="true"] .ico-pause,
 .marquee-toggle[aria-pressed="true"] .lbl-pause { display: none; }
 
+/* Steuerung über dem Laufband: Direktwahl 1–5 + Anhalten/Abspielen */
+.marquee-controls {
+  flex: none;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.marquee-nav { display: flex; gap: 6px; }
+.marquee-nav-btn {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--glass);
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s, background-color 0.2s;
+}
+.marquee-nav-btn:hover { border-color: var(--navy); color: var(--navy); }
+.marquee-nav-btn[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: var(--paper); }
+
 /* Projektkarten: auf dem Desktop immer zwei sichtbar */
 .project { width: calc((var(--mw, 1200px) - var(--gap)) / 2); display: flex; }
 .project article {
@@ -1491,7 +1515,7 @@ button.project-media:hover .zoom-chip { background: var(--accent-bg); }
 }
 
 @media print {
-  .site-header, .intro, .marquee-toggle, .contact-form, body::before { display: none !important; }
+  .site-header, .intro, .marquee-toggle, .marquee-nav, .contact-form, body::before { display: none !important; }
   body { background: #fff; }
   html.js [data-reveal] { opacity: 1; transform: none; }
   .marquee { overflow: visible; -webkit-mask-image: none; mask-image: none; }

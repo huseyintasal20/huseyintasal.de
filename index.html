@@ -7,9 +7,8 @@
   <meta name="description" content="Hüseyin Tasal (Huseyin Tasal) – Fachinformatiker für Systemintegration aus dem Raum Heilbronn. Windows Server, Active Directory, Linux, Netzwerke, Virtualisierung und IT-Sicherheit – mit kaufmännischem Hintergrund als Steuerberater und Geschäftsführer.">
   <meta name="author" content="Hüseyin Tasal">
   <meta name="robots" content="index, follow, max-image-preview:large">
-  <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#f7f1e8" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#15120e" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f7f1e8">
   <link rel="canonical" href="https://huseyintasal.de/">
 
   <!-- Social-Media-Vorschau (LinkedIn, Xing, WhatsApp) -->
@@ -50,10 +49,10 @@
       } catch (e) {
         d.classList.add("intro-on");
       }
-      /* Hell/Dunkel: gespeicherte Wahl vor dem ersten Zeichnen setzen (kein Aufblitzen) */
+      /* Hell/Dunkel: Standard immer Hell; nur eine gespeicherte Wahl "dark" schaltet um (vor dem ersten Zeichnen, kein Aufblitzen) */
       try {
         var th = localStorage.getItem("ht-theme");
-        if (th === "light" || th === "dark") d.setAttribute("data-theme", th);
+        d.setAttribute("data-theme", th === "dark" ? "dark" : "light");
       } catch (e) {}
     })();
   </script>
@@ -377,12 +376,18 @@
             <p class="kicker"><span data-i18n="nav_projects">Projekte</span></p>
             <h2 id="projects-title" data-i18n="projects_title">Aus Labor und Praxis</h2>
           </div>
-          <button class="marquee-toggle" type="button" aria-controls="project-marquee" aria-pressed="false">
-            <svg class="ico-pause" aria-hidden="true"><use href="#i-pause"/></svg>
-            <svg class="ico-play" aria-hidden="true"><use href="#i-play"/></svg>
-            <span class="lbl-pause" data-i18n="marquee_pause">Anhalten</span>
-            <span class="lbl-play" data-i18n="marquee_play">Abspielen</span>
-          </button>
+          <div class="marquee-controls">
+            <!-- Direktwahl 1–5: wird per JavaScript mit Knöpfen gefüllt (ein Knopf je Projekt) -->
+            <div class="marquee-nav" data-nav-for="project-marquee" role="group" aria-labelledby="projects-nav-label">
+              <span class="visually-hidden" id="projects-nav-label" data-i18n="marquee_nav">Projekt direkt anzeigen</span>
+            </div>
+            <button class="marquee-toggle" type="button" aria-controls="project-marquee" aria-pressed="false">
+              <svg class="ico-pause" aria-hidden="true"><use href="#i-pause"/></svg>
+              <svg class="ico-play" aria-hidden="true"><use href="#i-play"/></svg>
+              <span class="lbl-pause" data-i18n="marquee_pause">Anhalten</span>
+              <span class="lbl-play" data-i18n="marquee_play">Abspielen</span>
+            </button>
+          </div>
         </header>
       </div>
 
